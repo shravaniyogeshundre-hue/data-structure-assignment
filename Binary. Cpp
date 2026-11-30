@@ -1,0 +1,62 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Structure of a folder node
+struct Node
+{
+    string folderName;
+    Node* left;
+    Node* right;
+
+    Node(string name)
+    {
+        folderName = name;
+        left = NULL;
+        right = NULL;
+    }
+};
+
+// Function to search for a folder
+Node* searchFolder(Node* root, string name)
+{
+    if (root == NULL)
+        return NULL;
+
+    if (root->folderName == name)
+        return root;
+
+    Node* found = searchFolder(root->left, name);
+
+    if (found != NULL)
+        return found;
+
+    return searchFolder(root->right, name);
+}
+
+// Function to create a new subfolder
+void addFolder(Node* root, string parent, string child)
+{
+    Node* p = searchFolder(root, parent);
+
+    if (p == NULL)
+    {
+        cout << "Parent folder not found!" << endl;
+        return;
+    }
+
+    if (searchFolder(root, child) != NULL)
+    {
+        cout << "Folder already exists!" << endl;
+        return;
+    }
+
+    if (p->left == NULL)
+    {
+        p->left = new Node(child);
+        cout << "Folder added successfully!" << endl;
+    }
+    else if (p->right == NULL)
+    {
+        p->right = new Node(child);
+        cout << "Folder added successfully!"
