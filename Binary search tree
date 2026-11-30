@@ -1,0 +1,94 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct FolderNode {
+    string name;
+    FolderNode* left;
+    FolderNode* right;
+
+    FolderNode(string folderName) {
+        name = folderName;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+void displayPreorder(FolderNode* root, int depth = 0) {
+    if (root == nullptr) {
+        return;
+    }
+
+    for (int i = 0; i < depth; i++) {
+        cout << "  ";
+    }
+    cout << "|-- " << root->name << "\n";
+
+    displayPreorder(root->left, depth + 1);
+    displayPreorder(root->right, depth + 1);
+}
+
+bool searchFolder(FolderNode* root, const string& target) {
+    if (root == nullptr) {
+        return false;
+    }
+    if (root->name == target) {
+        return true;
+    }
+    return searchFolder(root->left, target) || searchFolder(root->right, target);
+}
+
+void freeTree(FolderNode* root) {
+    if (root == nullptr) {
+        return;
+    }
+    freeTree(root->left);
+    freeTree(root->right);
+    delete root;
+}
+
+int main() {
+    string rootName;
+    cout << "Enter main (root) folder name: ";
+    getline(cin, rootName);
+
+    FolderNode* root = new FolderNode(rootName);
+
+    string sub1, sub2;
+    cout << "Enter first subfolder of '" << root->name << "' (or 'none'): ";
+    getline(cin, sub1);
+    if (sub1 != "none" && !sub1.empty()) {
+        root->left = new FolderNode(sub1);
+    }
+
+    cout << "Enter second subfolder of '" << root->name << "' (or 'none'): ";
+    getline(cin, sub2);
+    if (sub2 != "none" && !sub2.empty()) {
+        root->right = new FolderNode(sub2);
+    }
+
+    if (root->left != nullptr) {
+        string nested;
+        cout << "Enter first subfolder of '" << root->left->name << "' (or 'none'): ";
+        getline(cin, nested);
+        if (nested != "none" && !nested.empty()) {
+            root->left->left = new FolderNode(nested);
+        }
+    }
+
+    cout << "\nFolder Structure (Preorder Traversal):\n";
+    displayPreorder(root);
+
+    string query;
+    cout << "\nEnter folder name to search: ";
+    getline(cin, query);
+
+    if (searchFolder(root, query)) {
+        cout << "Folder '" << query << "' FOUND in the directory.\n";
+    } else {
+        cout << "Folder '" << query << "' NOT FOUND in the directory.\n";
+    }
+
+    freeTree(root);
+    return 0;
+}
